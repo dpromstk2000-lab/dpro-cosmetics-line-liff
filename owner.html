@@ -8,6 +8,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self' https://dpro-cosmetics-line-api.dpromstk2000.workers.dev; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; base-uri 'self'; form-action 'self'">
   <title>DPROコスメティックサロン｜オーナー管理</title>
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="cosmetics-owner-brushup-r1.css">
   <script defer src="config.js"></script>
   <script defer src="common.js"></script>
   <script defer src="owner.js"></script>
@@ -52,10 +53,10 @@
       </div>
       <div class="owner-topbar-actions">
         <span id="ownerDemoBadge" class="demo-badge">デモ環境</span>
-        <a class="btn ghost compact" href="owner-ipad.html?demo=1">iPad画面</a>
-        <a class="btn ghost compact" href="owner-settings.html?demo=1">店舗設定</a>
-        <a class="btn ghost compact" href="owner-engagement.html?demo=1">問合せ・販促</a>
-        <a class="btn ghost compact" href="system-check.html?demo=1">システム確認</a>
+        <a class="btn ghost compact" href="owner-ipad.html">iPad画面</a>
+        <a class="btn ghost compact" href="owner-settings.html">店舗設定</a>
+        <a class="btn ghost compact" href="owner-engagement.html">問合せ・販促</a>
+        <a class="btn ghost compact" href="system-check.html">システム確認</a>
         <button id="ownerRefreshButton" class="btn ghost compact" type="button">最新情報</button>
         <button id="ownerLogoutButton" class="btn ghost compact" type="button">ログアウト</button>
       </div>
@@ -70,13 +71,14 @@
           <button class="owner-nav-button" type="button" data-owner-view="holds"><span>🛍️</span>取り置き</button>
           <button class="owner-nav-button" type="button" data-owner-view="settings"><span>⚙️</span>店舗情報</button>
         </nav>
-        <div class="owner-sidebar-note">
+        <div class="owner-brushup-links"><a href="owner-crm.html">商品・再購入CRM</a><a href="owner-settings.html">店舗・スタッフ・商品・休業日設定</a><a href="owner-engagement.html">問合せ・販促</a><a href="system-check.html">SYSTEM CHECK</a><a href="guide-center.html">操作ガイド</a></div><div class="owner-sidebar-note">
           <strong>情報の取扱い</strong>
           <p>内部メモや顧客履歴は管理画面だけに表示されます。</p>
         </div>
       </aside>
 
       <main id="ownerMain" class="owner-main">
+        <button class="btn secondary compact" type="button" id="ownerBackR1" data-jump-view="dashboard" hidden>← 本日の状況へ</button>
         <div id="ownerGlobalError" class="alert danger" role="alert" hidden></div>
         <div id="ownerLoading" class="owner-loading" hidden><div class="spinner"></div><p>情報を読み込んでいます</p></div>
 
@@ -126,6 +128,7 @@
               <button class="btn primary owner-filter-button" type="submit">表示する</button>
             </form>
           </section>
+          <section class="card owner-panel"><h2>美容相談カレンダー</h2><div id="ownerCalendarR1" class="owner-calendar-r1"></div><p class="hint">上の検索条件と取得済みの予約（最大150件）を表示します。日付を選択すると、その日の予約を再取得します。</p></section>
           <div id="reservationResults" class="owner-list-stack"></div>
         </section>
 
@@ -142,7 +145,7 @@
         </section>
 
         <section id="ownerViewSettings" class="owner-view" hidden>
-          <div class="card operations-launch-card"><div><h2>店舗運営設定</h2><p>営業時間、スタッフ、商品・在庫、休業日を編集できます。</p></div><a class="btn primary" href="owner-settings.html?demo=1">設定画面を開く</a></div>
+          <div class="card operations-launch-card"><div><h2>店舗運営設定</h2><p>営業時間、スタッフ、商品・在庫、休業日を編集できます。</p></div><a class="btn primary" href="owner-settings.html">設定画面を開く</a></div>
           <div class="owner-page-heading"><div><p class="eyebrow">STORE</p><h1>店舗情報</h1><p>現在WorkerとSupabaseで使用している店舗設定です。</p></div></div>
           <section class="card owner-panel">
             <dl id="ownerStoreDefinition" class="owner-definition-list"></dl>

@@ -22,6 +22,7 @@
   function init() {
     bindEvents();
     setDefaultDates();
+    if (D.demoScenario) document.querySelectorAll(".owner-topbar-actions a, .owner-brushup-links a, .operations-launch-card a").forEach(a => a.href = D.appendQuery(a.getAttribute("href")));
     if (D.demoScenario) document.getElementById("managementCode").value = "1234";
     if (adminToken) {
       openOwnerApp().catch((error) => {
@@ -156,9 +157,11 @@
       ["💬","未対応問合せ",`${number(data.counts?.open_inquiries)}件`],
       ["💴","本日の売上",D.formatYen(data.counts?.today_sales_yen || 0)],
     ];
-    document.getElementById("dashboardStats").innerHTML = stats.map(([icon,label,value]) =>
-      `<article class="owner-stat-card"><span>${icon}</span><small>${D.escapeHtml(label)}</small><strong>${D.escapeHtml(value)}</strong></article>`
+    const targets = ["customers","reservations","holds","holds","owner-engagement.html","owner-engagement.html","owner-crm.html"];
+    document.getElementById("dashboardStats").innerHTML = stats.map(([icon,label,value],i) =>
+      `<button type="button" class="owner-stat-card" data-r1-stat="${i}"><span>${icon}</span><small>${D.escapeHtml(label)}</small><strong>${D.escapeHtml(value)}</strong></button>`
     ).join("");
+    document.querySelectorAll("[data-r1-stat]").forEach(b=>b.addEventListener("click",()=>{const i=Number(b.dataset.r1Stat),target=targets[i];if(target.endsWith(".html")){location.href=D.appendQuery(target);return;}if(i===1){document.getElementById("reservationFromDate").value=data.today;document.getElementById("reservationToDate").value=data.today;document.getElementById("reservationStatusFilter").value="all";document.getElementById("reservationQuery").value="";}if(i===2||i===3){document.getElementById("holdStatusFilter").value="all";document.getElementById("holdQuery").value="";}switchView(target);}));
 
     document.getElementById("dashboardReservations").innerHTML = (data.today_reservations || []).length
       ? data.today_reservations.map(reservationMini).join("")
@@ -174,6 +177,7 @@
 
   async function switchView(name) {
     if (!viewNames.includes(name)) return;
+    document.getElementById("ownerBackR1").hidden = name === "dashboard";
     document.querySelectorAll("[data-owner-view]").forEach((button) => button.classList.toggle("is-active", button.dataset.ownerView === name));
     viewNames.forEach((view) => { document.getElementById(`ownerView${capitalize(view)}`).hidden = view !== name; });
     clearGlobalError();
@@ -273,8 +277,24 @@
       };
       const response = await ownerRequest("/admin/owner/reservations/list", body);
       renderReservations(response.result?.reservations || []);
+      renderCalendarR1(response.result?.reservations || []);
     } catch (error) { showGlobalError(withRequestId(error)); }
     finally { setLoading(false); }
+  }
+
+  let calendarModeR1="month";
+  function renderCalendarR1(items) {
+    const el=document.getElementById("ownerCalendarR1"), from=document.getElementById("reservationFromDate"),to=document.getElementById("reservationToDate");
+    const dayKey=d=>new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Tokyo",year:"numeric",month:"2-digit",day:"2-digit"}).format(d);
+    const add=(d,n)=>{const x=new Date(d+"T12:00:00+09:00");x.setUTCDate(x.getUTCDate()+n);return dayKey(x);};
+    const anchor=from.value||dayKey(new Date()), dow=d=>new Date(d+"T12:00:00+09:00").getUTCDay();
+    const first=anchor.slice(0,7)+"-01";let start=anchor,n=1;
+    if(calendarModeR1==="week"){start=add(anchor,-((dow(anchor)+6)%7));n=7;}
+    if(calendarModeR1==="month"){start=add(first,-((dow(first)+6)%7));const next=new Date(first+"T12:00:00+09:00");next.setUTCMonth(next.getUTCMonth()+1);n=Math.ceil((Math.round((next-new Date(first+"T12:00:00+09:00"))/86400000)+(dow(first)+6)%7)/7)*7;}
+    el.innerHTML=`<div class="r1-cal-controls">${[["day","日"],["week","週"],["month","月"]].map(([k,t])=>`<button class="btn secondary compact" type="button" data-r1-mode="${k}" aria-pressed="${calendarModeR1===k}">${t}</button>`).join("")}<button class="btn secondary compact" type="button" data-r1-range="${start}|${add(start,n-1)}">表示期間を取得</button></div><div class="r1-cal-grid ${n===1?"single":""}">${Array.from({length:n},(_,i)=>{const d=add(start,i),covered=d>=from.value&&d<=to.value;const count=items.filter(r=>r.start_at&&dayKey(new Date(r.start_at))===d).length;return `<button type="button" data-r1-date="${d}"><strong>${d.slice(5)}</strong><small>${covered?count+"件":"未取得"}</small></button>`;}).join("")}</div>`;
+    el.querySelectorAll("[data-r1-mode]").forEach(b=>b.addEventListener("click",()=>{calendarModeR1=b.dataset.r1Mode;renderCalendarR1(items);}));
+    el.querySelectorAll("[data-r1-date]").forEach(b=>b.addEventListener("click",()=>{from.value=to.value=b.dataset.r1Date;loadReservations();}));
+    el.querySelector("[data-r1-range]").addEventListener("click",e=>{[from.value,to.value]=e.currentTarget.dataset.r1Range.split("|");loadReservations();});
   }
 
   function renderReservations(items) {
