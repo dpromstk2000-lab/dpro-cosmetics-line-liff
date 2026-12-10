@@ -27,17 +27,12 @@ window.DPRO_COSMETICS_CONFIG = Object.freeze({
   REQUEST_TIMEOUT_MS: 15000,
 });
 
+// R13C: presentation-only support loader; application configuration unchanged.
 (() => {
-  if (document.querySelector('script[data-dpro-tutorial-loader]')) return;
   const style = document.createElement('link');
-  style.rel = 'stylesheet';
-  style.href = 'tutorial.css';
-  style.dataset.dproTutorialLoader = '1';
+  style.rel = 'stylesheet'; style.href = 'cosmetics-support-r13c.css';
   document.head.appendChild(style);
-
   const script = document.createElement('script');
-  script.src = 'tutorial.js';
-  script.async = false;
-  script.dataset.dproTutorialLoader = '1';
+  script.src = 'cosmetics-support-r13c.js'; script.async = false;
   document.head.appendChild(script);
 })();
